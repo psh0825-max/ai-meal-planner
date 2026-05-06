@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Meal Planner — LightOn Plus Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --primary-light: #FF8F5E;
+            --primary-dark: #E55A2B;
+            --secondary: #2EC4B6;
+            --secondary-light: #4DD9CC;
+            --bg: #FAFAF8;
+            --card: #FFFFFF;
+            --text: #1A1A2E;
+            --text-secondary: #6B7280;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.06);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-text span {
+            font-size: 11px;
+            opacity: 0.85;
+            font-weight: 400;
+        }
+
+        .header-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Main */
+        .main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px 16px 100px;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 4px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        .tab:hover:not(.active) {
+            background: #FFF3ED;
+            color: var(--primary);
+        }
+
+        .tab-icon { font-size: 20px; }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Input Area */
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .ingredient-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+
+        .ingredient-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Tags */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            user-select: none;
+        }
+
+        .tag:hover { border-color: var(--primary); color: var(--primary); }
+
+        .tag.selected {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Image Upload */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: #FFF8F5;
+        }
+
+        .upload-zone .icon { font-size: 48px; margin-bottom: 12px; }
+
+        .upload-zone p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .upload-zone small {
+            color: var(--text-secondary);
+            opacity: 0.7;
+            font-size: 12px;
+        }
+
+        .upload-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            display: none;
+            margin-top: 12px;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(255,107,53,0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 4px 16px rgba(46,196,182,0.3);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        /* Preferences */
+        .pref-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .pref-item {
+            padding: 14px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .pref-item:hover { border-color: var(--primary); }
+
+        .pref-item.selected {
+            border-color: var(--primary);
+            background: #FFF3ED;
+        }
+
+        .pref-item .icon { font-size: 28px; margin-bottom: 6px; }
+        .pref-item .label { font-size: 13px; font-weight: 500; }
+
+        /* Slider */
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-group input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            outline: none;
+        }
+
+        .slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(255,107,53,0.3);
+        }
+
+        .slider-value {
+            min-width: 50px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Recipe Result */
+        .recipe-result {
+            display: none;
+        }
+
+        .recipe-hero {
+            background: linear-gradient(135deg, #FF6B35, #FF8F5E, #FFB088);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            color: white;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .recipe-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .recipe-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .recipe-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Nutrition Chart */
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .nutrition-item {
+            text-align: center;
+            padding: 16px 8px;
+            background: #F9FAFB;
+            border-radius: 12px;
+        }
+
+        .nutrition-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nutrition-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .nutrition-unit {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Nutrition Bar */
+        .nutrition-bar {
+            height: 8px;
+            background: #F3F4F6;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .nutrition-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Steps */
+        .step {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .step:last-child { border-bottom: none; }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .step-tip {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #FFF8F0;
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--primary-dark);
+        }
+
+        /* Ingredient List */
+        .ingredient-list {
+            list-style: none;
+        }
+
+        .ingredient-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #F3F4F6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .ingredient-list li:last-child { border-bottom: none; }
+
+        .ingredient-amount {
+            color: var(--primary);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Weekly Planner */
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .day-card {
+            text-align: center;
+            padding: 12px 4px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 100px;
+        }
+
+        .day-card.active {
+            border-color: var(--primary);
+            background: #FFF3ED;
+        }
+
+        .day-card.has-meal {
+            border-color: var(--secondary);
+            background: #F0FDF9;
+        }
+
+        .day-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .day-date {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+
+        .day-meal {
+            font-size: 10px;
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active { display: block; }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s steps(4) infinite;
+        }
+
+        @keyframes dots {
+            0% { content: ''; }
+            25% { content: '.'; }
+            50% { content: '..'; }
+            75% { content: '...'; }
+        }
+
+        /* Section */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* Grocery List */
+        .grocery-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #F3F4F6;
+        }
+
+        .grocery-item:last-child { border-bottom: none; }
+
+        .grocery-check {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .grocery-check.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .grocery-check.checked + .grocery-text {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        .grocery-text { flex: 1; font-size: 14px; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .nutrition-grid { grid-template-columns: repeat(2, 1fr); }
+            .pref-grid { grid-template-columns: 1fr 1fr; }
+            .week-grid { grid-template-columns: repeat(4, 1fr); }
+            .recipe-name { font-size: 18px; }
+        }
+
+        /* Print */
+        @media print {
+            .header, .tabs, .btn, .upload-zone, .footer { display: none; }
+            .section, .recipe-result { display: block !important; }
+            body { background: white; }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Calorie Ring */
+        .calorie-ring-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .calorie-ring {
+            position: relative;
+            width: 140px;
+            height: 140px;
+        }
+
+        .calorie-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .calorie-ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .calorie-ring-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .calorie-ring-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* Saved recipes */
+        .saved-recipe {
+            display: flex;
+            gap: 12px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .saved-recipe:hover {
+            border-color: var(--primary);
+            background: #FFF8F5;
+        }
+
+        .saved-emoji {
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+        }
+
+        .saved-info { flex: 1; }
+        .saved-name { font-weight: 600; font-size: 14px; }
+        .saved-detail { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+        /* Select dropdown */
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%236B7280'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🍽️</div>
+                <div class="logo-text">
+                    <h1>AI Meal Planner</h1>
+                    <span>LightOn Plus Lab</span>
+                </div>
+            </div>
+            <div class="header-badge">✨ AI 기반</div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('recipe')" data-tab="recipe">
+                <span class="tab-icon">🍳</span>
+                레시피 추천
+            </button>
+            <button class="tab" onclick="switchTab('planner')" data-tab="planner">
+                <span class="tab-icon">📅</span>
+                주간 식단
+            </button>
+            <button class="tab" onclick="switchTab('grocery')" data-tab="grocery">
+                <span class="tab-icon">🛒</span>
+                장보기 목록
+            </button>
+            <button class="tab" onclick="switchTab('saved')" data-tab="saved">
+                <span class="tab-icon">💾</span>
+                저장됨
+            </button>
+        </div>
+
+        <!-- Recipe Tab -->
+        <section id="section-recipe" class="section active">
+            <!-- Ingredient Input -->
+            <div class="card fade-in">
+                <div class="card-title">🥕 재료 입력</div>
+                <div class="input-group">
+                    <label>가지고 있는 재료를 입력하세요</label>
+                    <textarea class="ingredient-input" id="ingredientInput" 
+                        placeholder="예: 닭가슴살, 양파, 파프리카, 올리브오일, 간장&#10;쉼표로 구분하거나 자유롭게 입력"></textarea>
+                </div>
+                
+                <!-- Quick Tags -->
+                <div class="tags" id="quickTags">
+                    <span class="tag" data-item="닭가슴살">🐔 닭가슴살</span>
+                    <span class="tag" data-item="계란">🥚 계란</span>
+                    <span class="tag" data-item="두부">🧈 두부</span>
+                    <span class="tag" data-item="파스타면">🍝 파스타</span>
+                    <span class="tag" data-item="감자">🥔 감자</span>
+                    <span class="tag" data-item="양파">🧅 양파</span>
+                    <span class="tag" data-item="토마토">🍅 토마토</span>
+                    <span class="tag" data-item="새우">🦐 새우</span>
+                    <span class="tag" data-item="소고기">🥩 소고기</span>
+                    <span class="tag" data-item="밥">🍚 밥</span>
+                    <span class="tag" data-item="김치">🥬 김치</span>
+                    <span class="tag" data-item="치즈">🧀 치즈</span>
+                </div>
+            </div>
+
+            <!-- Photo Upload -->
+            <div class="card fade-in">
+                <div class="card-title">📸 또는 재료 사진 업로드</div>
+                <div class="upload-zone" id="uploadZone">
+                    <div class="icon">📷</div>
+                    <p>냉장고 사진을 올려보세요</p>
+                    <small>AI가 재료를 자동으로 인식합니다</small>
+                    <img class="upload-preview" id="uploadPreview" alt="미리보기">
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                </div>
+            </div>
+
+            <!-- Preferences -->
+            <div class="card fade-in">
+                <div class="card-title">⚙️ 식사 선호도</div>
+                
+                <div class="input-group">
+                    <label>식사 유형</label>
+                    <div class="pref-grid" id="mealType">
+                        <div class="pref-item" data-value="아침" onclick="togglePref(this)">
+                            <div class="icon">🌅</div>
+                            <div class="label">아침</div>
+                        </div>
+                        <div class="pref-item selected" data-value="점심" onclick="togglePref(this)">
+                            <div class="icon">☀️</div>
+                            <div class="label">점심</div>
+                        </div>
+                        <div class="pref-item" data-value="저녁" onclick="togglePref(this)">
+                            <div class="icon">🌙</div>
+                            <div class="label">저녁</div>
+                        </div>
+                        <div class="pref-item" data-value="간식" onclick="togglePref(this)">
+                            <div class="icon">🍪</div>
+                            <div class="label">간식</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>식이 제한</label>
+                    <div class="tags" id="dietTags">
+                        <span class="tag" data-item="없음" onclick="toggleTag(this)">✅ 없음</span>
+                        <span class="tag" data-item="저탄수화물" onclick="toggleTag(this)">🥑 저탄수</span>
+                        <span class="tag" data-item="고단백" onclick="toggleTag(this)">💪 고단백</span>
+                        <span class="tag" data-item="채식" onclick="toggleTag(this)">🥗 채식</span>
+                        <span class="tag" data-item="글루텐프리" onclick="toggleTag(this)">🌾 글루텐프리</span>
+                        <span class="tag" data-item="저염" onclick="toggleTag(this)">🧂 저염</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>조리 시간 (분)</label>
+                    <div class="slider-group">
+                        <span>🕐</span>
+                        <input type="range" id="cookTime" min="10" max="120" value="30" oninput="updateSlider(this)">
+                        <span class="slider-value" id="cookTimeValue">30분</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>인분 수</label>
+                    <div class="slider-group">
+                        <span>👤</span>
+                        <input type="range" id="servings" min="1" max="8" value="2" oninput="updateServings(this)">
+                        <span class="slider-value" id="servingsValue">2인분</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>요리 난이도</label>
+                    <select id="difficulty">
+                        <option value="쉬움">🟢 쉬움 — 초보 가능</option>
+                        <option value="보통" selected>🟡 보통 — 기본 요리 스킬</option>
+                        <option value="어려움">🔴 어려움 — 도전적인 레시피</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="generateBtn" onclick="generateRecipe()">
+                🤖 AI 레시피 추천받기
+            </button>
+
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p class="loading-text">AI가 최적의 레시피를 찾고 있어요<span class="loading-dots"></span></p>
+            </div>
+
+            <!-- Recipe Result -->
+            <div class="recipe-result" id="recipeResult">
+                <!-- Filled by JS -->
+            </div>
+        </section>
+
+        <!-- Weekly Planner -->
+        <section id="section-planner" class="section">
+            <div class="card fade-in">
+                <div class="card-title">📅 이번 주 식단 계획</div>
+                <div class="week-grid" id="weekGrid">
+                    <!-- Filled by JS -->
+                </div>
+                <button class="btn btn-secondary" onclick="autoFillWeek()">
+                    🤖 AI 자동 식단 채우기
+                </button>
+            </div>
+
+            <div id="dayDetail" class="card fade-in" style="display:none">
+                <!-- Filled by JS -->
+            </div>
+        </section>
+
+        <!-- Grocery List -->
+        <section id="section-grocery" class="section">
+            <div class="card fade-in">
+                <div class="card-title">🛒 장보기 목록</div>
+                <p id="groceryEmpty" style="text-align:center; color:var(--text-secondary); padding:20px;">
+                    레시피를 추천받으면 자동으로 장보기 목록이 생성됩니다
+                </p>
+                <div id="groceryList"></div>
+            </div>
+
+            <div class="card fade-in" id="grocerySummary" style="display:none">
+                <div class="card-title">📊 요약</div>
+                <div id="grocerySummaryContent"></div>
+            </div>
+        </section>
+
+        <!-- Saved Recipes -->
+        <section id="section-saved" class="section">
+            <div class="card fade-in">
+                <div class="card-title">💾 저장된 레시피</div>
+                <div id="savedList">
+                    <p style="text-align:center; color:var(--text-secondary); padding:20px;">
+                        아직 저장된 레시피가 없습니다
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <div class="footer">
+            <p>Built with ❤️ by <a href="#">LightOn Plus Lab</a></p>
+            <p style="margin-top:4px; opacity:0.7;">AI Meal Planner v1.0 — 2026</p>
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ======= State =======
+        const state = {
+            ingredients: [],
+            uploadedImage: null,
+            mealType: '점심',
+            dietRestrictions: [],
+            cookTime: 30,
+            servings: 2,
+            difficulty: '보통',
+            weekPlan: {},
+            groceryItems: [],
+            savedRecipes: JSON.parse(localStorage.getItem('mealPlanner_saved') || '[]'),
+            currentRecipe: null
+        };
+
+        // ======= Recipe Database =======
+        const recipeDB = [
+            {
+                name: '닭가슴살 파프리카 볶음',
+                emoji: '🍗',
+                time: 20,
+                difficulty: '쉬움',
+                calories: 380,
+                protein: 42,
+                carbs: 18,
+                fat: 12,
+                keyIngredients: ['닭가슴살', '파프리카'],
+                allIngredients: [
+                    { name: '닭가슴살', amount: '300g' },
+                    { name: '파프리카', amount: '2개' },
+                    { name: '양파', amount: '1/2개' },
+                    { name: '올리브오일', amount: '2큰술' },
+                    { name: '간장', amount: '2큰술' },
+                    { name: '굴소스', amount: '1큰술' },
+                    { name: '마늘', amount: '3쪽' },
+                    { name: '후추', amount: '약간' }
+                ],
+                steps: [
+                    { text: '닭가슴살을 한입 크기로 잘라 소금, 후추로 밑간합니다.', tip: '키친타월로 수분을 제거하면 더 바삭해요' },
+                    { text: '파프리카와 양파를 채 썰어 준비합니다.' },
+                    { text: '팬에 올리브오일을 두르고 마늘을 볶아 향을 냅니다.' },
+                    { text: '닭가슴살을 넣고 중강불에서 5분간 구워줍니다.', tip: '한쪽 면이 노릇해지면 뒤집어요' },
+                    { text: '파프리카, 양파를 넣고 2분간 더 볶습니다.' },
+                    { text: '간장, 굴소스를 넣고 골고루 섞어 1분간 볶으면 완성!', tip: '기호에 따라 참기름 한 방울 추가' }
+                ],
+                tags: ['고단백', '저탄수화물'],
+                mealType: ['점심', '저녁']
+            },
+            {
+                name: '김치볶음밥',
+                emoji: '🍳',
+                time: 15,
+                difficulty: '쉬움',
+                calories: 450,
+                protein: 18,
+                carbs: 62,
+                fat: 14,
+                keyIngredients: ['김치', '밥'],
+                allIngredients: [
+                    { name: '밥', amount: '2공기' },
+                    { name: '김치', amount: '1컵' },
+                    { name: '계란', amount: '2개' },
+                    { name: '참기름', amount: '1큰술' },
+                    { name: '고추장', amount: '1큰술' },
+                    { name: '대파', amount: '1/2대' },
+                    { name: '식용유', amount: '1큰술' }
+                ],
+                steps: [
+                    { text: '김치를 잘게 썰고, 대파는 송송 썹니다.' },
+                    { text: '팬에 식용유를 두르고 김치를 중불에서 3분간 볶습니다.', tip: '잘 익은 신김치가 더 맛있어요' },
+                    { text: '밥을 넣고 고추장과 함께 골고루 볶아줍니다.' },
+                    { text: '참기름을 두르고 대파를 넣어 마무리합니다.' },
+                    { text: '별도로 달걀프라이를 만들어 위에 올려 완성!', tip: '반숙으로 하면 밥과 비벼먹기 좋아요' }
+                ],
+                tags: [],
+                mealType: ['점심', '저녁', '아침']
+            },
+            {
+                name: '아보카도 연어 포케볼',
+                emoji: '🥗',
+                time: 25,
+                difficulty: '보통',
+                calories: 520,
+                protein: 35,
+                carbs: 48,
+                fat: 22,
+                keyIngredients: ['연어', '아보카도'],
+                allIngredients: [
+                    { name: '연어(회)', amount: '200g' },
+                    { name: '아보카도', amount: '1개' },
+                    { name: '밥', amount: '1.5공기' },
+                    { name: '에다마메', amount: '1/2컵' },
+                    { name: '간장', amount: '3큰술' },
+                    { name: '참기름', amount: '1큰술' },
+                    { name: '와사비', amount: '약간' },
+                    { name: '김', amount: '2장' },
+                    { name: '깨', amount: '약간' }
+                ],
+                steps: [
+                    { text: '연어를 큐브 모양으로 자릅니다.' },
+                    { text: '간장, 참기름, 와사비를 섞어 소스를 만들고 연어를 재워둡니다.', tip: '10분 정도 재우면 맛이 잘 베어요' },
+                    { text: '아보카도를 반으로 갈라 슬라이스합니다.' },
+                    { text: '볼에 밥을 담고 연어, 아보카도, 에다마메를 보기좋게 올립니다.' },
+                    { text: '김을 부셔 올리고 깨를 뿌려 완성합니다.' }
+                ],
+                tags: ['고단백'],
+                mealType: ['점심', '저녁']
+            },
+            {
+                name: '토마토 크림 파스타',
+                emoji: '🍝',
+                time: 25,
+                difficulty: '보통',
+                calories: 580,
+                protein: 22,
+                carbs: 68,
+                fat: 24,
+                keyIngredients: ['파스타면', '토마토'],
+                allIngredients: [
+                    { name: '파스타면', amount: '200g' },
+                    { name: '토마토', amount: '3개' },
+                    { name: '생크림', amount: '100ml' },
+                    { name: '양파', amount: '1/2개' },
+                    { name: '마늘', amount: '4쪽' },
+                    { name: '올리브오일', amount: '3큰술' },
+                    { name: '바질', amount: '5잎' },
+                    { name: '파마산 치즈', amount: '30g' },
+                    { name: '소금', amount: '약간' },
+                    { name: '후추', amount: '약간' }
+                ],
+                steps: [
+                    { text: '큰 냄비에 물을 끓여 소금을 넣고 파스타면을 삶습니다.', tip: '알덴테로 삶으려면 포장보다 1분 일찍 꺼내세요' },
+                    { text: '토마토를 십자로 칼집 내고 끓는 물에 30초 데쳐 껍질을 벗깁니다.' },
+                    { text: '팬에 올리브오일, 마늘을 약불에서 향이 날 때까지 볶습니다.' },
+                    { text: '다진 토마토를 넣고 중불에서 10분간 졸입니다.' },
+                    { text: '생크림을 넣고 섞은 뒤 삶은 파스타를 넣어 버무립니다.' },
+                    { text: '파마산 치즈와 바질을 올려 완성합니다.' }
+                ],
+                tags: [],
+                mealType: ['점심', '저녁']
+            },
+            {
+                name: '두부 스크램블 토스트',
+                emoji: '🍞',
+                time: 15,
+                difficulty: '쉬움',
+                calories: 320,
+                protein: 20,
+                carbs: 32,
+                fat: 14,
+                keyIngredients: ['두부', '계란'],
+                allIngredients: [
+                    { name: '두부', amount: '1/2모' },
+                    { name: '계란', amount: '1개' },
+                    { name: '식빵', amount: '2장' },
+                    { name: '양파', amount: '1/4개' },
+                    { name: '올리브오일', amount: '1큰술' },
+                    { name: '강황가루', amount: '약간' },
+                    { name: '소금', amount: '약간' },
+                    { name: '후추', amount: '약간' }
+                ],
+                steps: [
+                    { text: '두부를 으깨고 물기를 제거합니다.' },
+                    { text: '팬에 올리브오일을 두르고 다진 양파를 볶습니다.' },
+                    { text: '두부를 넣고 강황가루, 소금, 후추를 넣어 스크램블처럼 볶습니다.', tip: '강황이 없으면 카레가루 소량으로 대체 가능' },
+                    { text: '계란을 풀어 넣고 함께 볶아줍니다.' },
+                    { text: '토스트에 올려 완성합니다.' }
+                ],
+                tags: ['채식', '고단백'],
+                mealType: ['아침', '간식']
+            },
+            {
+                name: '소고기 미역국',
+                emoji: '🍲',
+                time: 40,
+                difficulty: '보통',
+                calories: 280,
+                protein: 28,
+                carbs: 12,
+                fat: 15,
+                keyIngredients: ['소고기'],
+                allIngredients: [
+                    { name: '소고기(국거리)', amount: '200g' },
+                    { name: '미역(불린것)', amount: '2컵' },
+                    { name: '참기름', amount: '1큰술' },
+                    { name: '간장', amount: '2큰술' },
+                    { name: '마늘', amount: '2쪽' },
+                    { name: '소금', amount: '약간' },
+                    { name: '물', amount: '6컵' }
+                ],
+                steps: [
+                    { text: '미역을 물에 불려 준비하고, 소고기는 한입 크기로 자릅니다.' },
+                    { text: '냄비에 참기름을 두르고 소고기를 볶다가 간장을 넣습니다.', tip: '소고기가 하얗게 될 때까지 볶아주세요' },
+                    { text: '미역을 넣고 함께 3분간 볶습니다.' },
+                    { text: '물을 넣고 센 불에서 끓인 뒤 중불로 줄여 30분간 끓입니다.' },
+                    { text: '마늘과 소금으로 간을 맞추면 완성입니다.' }
+                ],
+                tags: ['저탄수화물'],
+                mealType: ['아침', '점심', '저녁']
+            },
+            {
+                name: '새우 감바스',
+                emoji: '🦐',
+                time: 20,
+                difficulty: '쉬움',
+                calories: 420,
+                protein: 30,
+                carbs: 8,
+                fat: 32,
+                keyIngredients: ['새우'],
+                allIngredients: [
+                    { name: '새우', amount: '300g' },
+                    { name: '마늘', amount: '8쪽' },
+                    { name: '올리브오일', amount: '100ml' },
+                    { name: '건고추', amount: '2개' },
+                    { name: '소금', amount: '약간' },
+                    { name: '파슬리', amount: '약간' },
+                    { name: '바게트', amount: '1/2개' }
+                ],
+                steps: [
+                    { text: '새우의 내장을 제거하고 소금으로 밑간합니다.' },
+                    { text: '팬에 올리브오일을 넉넉히 두르고 약불에서 슬라이스한 마늘을 볶습니다.', tip: '올리브오일이 넉넉해야 감바스 특유의 맛이 나요' },
+                    { text: '마늘이 노릇해지면 건고추를 넣고 향을 냅니다.' },
+                    { text: '새우를 넣고 양면이 붉어질 때까지 익힙니다.' },
+                    { text: '파슬리를 뿌리고 바게트와 함께 서빙합니다.' }
+                ],
+                tags: ['저탄수화물', '고단백', '글루텐프리'],
+                mealType: ['저녁', '간식']
+            },
+            {
+                name: '감자 치즈 그라탕',
+                emoji: '🧀',
+                time: 45,
+                difficulty: '보통',
+                calories: 490,
+                protein: 18,
+                carbs: 52,
+                fat: 26,
+                keyIngredients: ['감자', '치즈'],
+                allIngredients: [
+                    { name: '감자', amount: '3개' },
+                    { name: '모짜렐라 치즈', amount: '150g' },
+                    { name: '생크림', amount: '200ml' },
+                    { name: '양파', amount: '1/2개' },
+                    { name: '버터', amount: '20g' },
+                    { name: '소금', amount: '약간' },
+                    { name: '후추', amount: '약간' },
+                    { name: '파슬리', amount: '약간' }
+                ],
+                steps: [
+                    { text: '감자를 얇게 슬라이스합니다. (2-3mm 두께)' },
+                    { text: '양파를 얇게 채 썹니다.' },
+                    { text: '오븐용 그릇에 버터를 바르고 감자, 양파를 층층이 깔아줍니다.' },
+                    { text: '생크림에 소금, 후추를 섞어 부어줍니다.' },
+                    { text: '치즈를 듬뿍 올리고 180도 오븐에서 35분간 구워줍니다.', tip: '윗면이 너무 타면 호일을 덮어주세요' },
+                    { text: '파슬리를 뿌려 완성합니다.' }
+                ],
+                tags: [],
+                mealType: ['점심', '저녁']
+            },
+            {
+                name: '오트밀 바나나 팬케이크',
+                emoji: '🥞',
+                time: 15,
+                difficulty: '쉬움',
+                calories: 340,
+                protein: 14,
+                carbs: 52,
+                fat: 10,
+                keyIngredients: ['계란'],
+                allIngredients: [
+                    { name: '오트밀', amount: '1컵' },
+                    { name: '바나나', amount: '1개' },
+                    { name: '계란', amount: '2개' },
+                    { name: '우유', amount: '1/2컵' },
+                    { name: '꿀', amount: '1큰술' },
+                    { name: '버터', amount: '약간' }
+                ],
+                steps: [
+                    { text: '바나나를 으깨고 계란, 오트밀, 우유를 섞어 반죽을 만듭니다.' },
+                    { text: '팬에 버터를 약간 두르고 약불에서 반죽을 떠 올립니다.' },
+                    { text: '표면에 기포가 생기면 뒤집어 양면을 노릇하게 구워냅니다.', tip: '너무 센 불이면 겉만 타고 속은 안 익어요' },
+                    { text: '꿀을 뿌리고 과일을 올려 완성합니다.' }
+                ],
+                tags: [],
+                mealType: ['아침', '간식']
+            },
+            {
+                name: '참치 김밥',
+                emoji: '🍙',
+                time: 30,
+                difficulty: '보통',
+                calories: 410,
+                protein: 24,
+                carbs: 58,
+                fat: 10,
+                keyIngredients: ['밥', '김'],
+                allIngredients: [
+                    { name: '밥', amount: '2공기' },
+                    { name: '김', amount: '4장' },
+                    { name: '참치캔', amount: '1캔' },
+                    { name: '당근', amount: '1/2개' },
+                    { name: '오이', amount: '1/2개' },
+                    { name: '계란', amount: '2개' },
+                    { name: '참기름', amount: '1큰술' },
+                    { name: '마요네즈', amount: '1큰술' },
+                    { name: '소금', amount: '약간' }
+                ],
+                steps: [
+                    { text: '밥에 참기름, 소금을 넣어 양념밥을 만듭니다.' },
+                    { text: '참치의 기름을 빼고 마요네즈와 섞어줍니다.' },
+                    { text: '당근은 채 썰어 볶고, 오이도 길게 채 썹니다.' },
+                    { text: '계란을 얇게 부쳐 길게 잘라줍니다.' },
+                    { text: '김 위에 밥을 얇게 펴고 재료를 올려 단단히 말아줍니다.', tip: '밥을 너무 많이 올리면 터지니 적당히!' },
+                    { text: '참기름을 겉에 바르고 먹기 좋게 잘라 완성합니다.' }
+                ],
+                tags: ['고단백'],
+                mealType: ['점심', '간식']
+            }
+        ];
+
+        // ======= Tab Navigation =======
+        function switchTab(tabName) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`section-${tabName}`).classList.add('active');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+            if (tabName === 'planner') initWeekPlanner();
+            if (tabName === 'saved') renderSavedRecipes();
+            if (tabName === 'grocery') renderGroceryList();
+        }
+
+        // ======= Quick Tags =======
+        document.querySelectorAll('#quickTags .tag').forEach(tag => {
+            tag.addEventListener('click', () => {
+                tag.classList.toggle('selected');
+                updateIngredientsFromTags();
+            });
+        });
+
+        function updateIngredientsFromTags() {
+            const selected = [...document.querySelectorAll('#quickTags .tag.selected')]
+                .map(t => t.dataset.item);
+            const manualText = document.getElementById('ingredientInput').value;
+            const manual = manualText.split(/[,，\n]/).map(s => s.trim()).filter(s => s);
+            state.ingredients = [...new Set([...selected, ...manual])];
+        }
+
+        // ======= Preferences =======
+        function togglePref(el) {
+            el.parentElement.querySelectorAll('.pref-item').forEach(p => p.classList.remove('selected'));
+            el.classList.add('selected');
+            state.mealType = el.dataset.value;
+        }
+
+        function toggleTag(el) {
+            el.classList.toggle('selected');
+            state.dietRestrictions = [...document.querySelectorAll('#dietTags .tag.selected')]
+                .map(t => t.dataset.item);
+        }
+
+        function updateSlider(el) {
+            document.getElementById('cookTimeValue').textContent = el.value + '분';
+            state.cookTime = parseInt(el.value);
+        }
+
+        function updateServings(el) {
+            document.getElementById('servingsValue').textContent = el.value + '인분';
+            state.servings = parseInt(el.value);
+        }
+
+        // ======= Image Upload =======
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const preview = document.getElementById('uploadPreview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                state.uploadedImage = e.target.result;
+                uploadZone.querySelector('.icon').textContent = '✅';
+                uploadZone.querySelector('p').textContent = '사진이 업로드되었습니다';
+
+                // Simulate AI recognition
+                setTimeout(() => {
+                    const detected = ['양파', '당근', '계란', '파프리카'];
+                    const randomItems = detected.slice(0, 2 + Math.floor(Math.random() * 3));
+                    showToast(`📷 AI 인식: ${randomItems.join(', ')} 발견!`);
+                    randomItems.forEach(item => {
+                        const tag = [...document.querySelectorAll('#quickTags .tag')]
+                            .find(t => t.dataset.item === item);
+                        if (tag) tag.classList.add('selected');
+                    });
+                    updateIngredientsFromTags();
+                }, 1500);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ======= Recipe Generation =======
+        function generateRecipe() {
+            updateIngredientsFromTags();
+            state.difficulty = document.getElementById('difficulty').value;
+
+            const btn = document.getElementById('generateBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('recipeResult');
+
+            btn.disabled = true;
+            loading.classList.add('active');
+            result.style.display = 'none';
+
+            // AI-like matching
+            setTimeout(() => {
+                const recipe = findBestRecipe();
+                state.currentRecipe = recipe;
+
+                loading.classList.remove('active');
+                btn.disabled = false;
+                result.style.display = 'block';
+                renderRecipe(recipe);
+
+                result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 2000 + Math.random() * 1000);
+        }
+
+        function findBestRecipe() {
+            let scored = recipeDB.map(r => {
+                let score = 0;
+
+                // Ingredient match
+                state.ingredients.forEach(ing => {
+                    if (r.keyIngredients.some(k => k.includes(ing) || ing.includes(k))) score += 10;
+                    if (r.allIngredients.some(a => a.name.includes(ing) || ing.includes(a.name))) score += 3;
+                });
+
+                // Meal type match
+                if (r.mealType.includes(state.mealType)) score += 5;
+
+                // Diet match
+                state.dietRestrictions.forEach(d => {
+                    if (r.tags.includes(d)) score += 4;
+                });
+
+                // Time fit
+                if (r.time <= state.cookTime) score += 3;
+
+                // Difficulty match
+                if (r.difficulty === state.difficulty) score += 2;
+
+                // Random factor for variety
+                score += Math.random() * 3;
+
+                return { ...r, score };
+            });
+
+            scored.sort((a, b) => b.score - a.score);
+            return scored[0];
+        }
+
+        function renderRecipe(recipe) {
+            const servingMultiplier = state.servings / 2;
+            const cal = Math.round(recipe.calories * servingMultiplier);
+            const protein = Math.round(recipe.protein * servingMultiplier);
+            const carbs = Math.round(recipe.carbs * servingMultiplier);
+            const fat = Math.round(recipe.fat * servingMultiplier);
+            const dailyCalPercent = Math.min(100, Math.round(cal / 2000 * 100));
+
+            const circumference = 2 * Math.PI * 56;
+            const offset = circumference - (dailyCalPercent / 100) * circumference;
+
+            const result = document.getElementById('recipeResult');
+            result.innerHTML = `
+                <div class="recipe-hero fade-in">
+                    <div class="recipe-name">${recipe.emoji} ${recipe.name}</div>
+                    <div class="recipe-meta">
+                        <span>⏱ ${recipe.time}분</span>
+                        <span>👤 ${state.servings}인분</span>
+                        <span>📊 ${recipe.difficulty}</span>
+                        <span>🔥 ${cal}kcal</span>
+                    </div>
+                </div>
+
+                <div class="card fade-in">
+                    <div class="card-title">📊 영양 정보</div>
+                    <div class="calorie-ring-wrapper">
+                        <div class="calorie-ring">
+                            <svg width="140" height="140">
+                                <circle cx="70" cy="70" r="56" fill="none" stroke="#F3F4F6" stroke-width="10"/>
+                                <circle cx="70" cy="70" r="56" fill="none" stroke="var(--primary)" stroke-width="10"
+                                    stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+                                    stroke-linecap="round"/>
+                            </svg>
+                            <div class="calorie-ring-text">
+                                <div class="calorie-ring-value">${cal}</div>
+                                <div class="calorie-ring-label">kcal</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nutrition-grid">
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">${protein}g</div>
+                            <div class="nutrition-label">단백질</div>
+                            <div class="nutrition-bar"><div class="nutrition-bar-fill" style="width:${Math.min(100,protein/50*100)}%;background:var(--secondary)"></div></div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">${carbs}g</div>
+                            <div class="nutrition-label">탄수화물</div>
+                            <div class="nutrition-bar"><div class="nutrition-bar-fill" style="width:${Math.min(100,carbs/100*100)}%;background:var(--warning)"></div></div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">${fat}g</div>
+                            <div class="nutrition-label">지방</div>
+                            <div class="nutrition-bar"><div class="nutrition-bar-fill" style="width:${Math.min(100,fat/50*100)}%;background:var(--danger)"></div></div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">${dailyCalPercent}%</div>
+                            <div class="nutrition-label">일일 권장</div>
+                            <div class="nutrition-bar"><div class="nutrition-bar-fill" style="width:${dailyCalPercent}%;background:var(--primary)"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card fade-in">
+                    <div class="card-title">🥘 재료 (${state.servings}인분)</div>
+                    <ul class="ingredient-list">
+                        ${recipe.allIngredients.map(ing => `
+                            <li>
+                                <span>${ing.name}</span>
+                                <span class="ingredient-amount">${scaleAmount(ing.amount, servingMultiplier)}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <div class="card fade-in">
+                    <div class="card-title">👨‍🍳 조리 순서</div>
+                    ${recipe.steps.map((step, i) => `
+                        <div class="step">
+                            <div class="step-number">${i + 1}</div>
+                            <div class="step-content">
+                                <p>${step.text}</p>
+                                ${step.tip ? `<div class="step-tip">💡 ${step.tip}</div>` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:16px;">
+                    <button class="btn btn-primary" style="flex:1" onclick="saveRecipe()">💾 저장하기</button>
+                    <button class="btn btn-outline" style="flex:1" onclick="addToGrocery()">🛒 장보기 추가</button>
+                </div>
+
+                <button class="btn btn-secondary" style="margin-top:8px" onclick="generateRecipe()">🔄 다른 레시피 추천</button>
+            `;
+
+            // Update grocery
+            state.groceryItems = recipe.allIngredients.map(ing => ({
+                name: ing.name,
+                amount: scaleAmount(ing.amount, servingMultiplier),
+                checked: false,
+                recipe: recipe.name
+            }));
+        }
+
+        function scaleAmount(amount, multiplier) {
+            if (multiplier === 1) return amount;
+            const match = amount.match(/^([\d./]+)(.*)/);
+            if (!match) return amount;
+            let num = eval(match[1]) * multiplier;
+            if (num % 1 !== 0) num = Math.round(num * 10) / 10;
+            return num + match[2];
+        }
+
+        // ======= Save & Grocery =======
+        function saveRecipe() {
+            if (!state.currentRecipe) return;
+            const exists = state.savedRecipes.find(r => r.name === state.currentRecipe.name);
+            if (exists) {
+                showToast('이미 저장된 레시피입니다');
+                return;
+            }
+            state.savedRecipes.push({
+                ...state.currentRecipe,
+                savedAt: new Date().toISOString()
+            });
+            localStorage.setItem('mealPlanner_saved', JSON.stringify(state.savedRecipes));
+            showToast('💾 레시피가 저장되었습니다!');
+        }
+
+        function addToGrocery() {
+            showToast('🛒 장보기 목록에 추가되었습니다!');
+            switchTab('grocery');
+        }
+
+        function renderGroceryList() {
+            const list = document.getElementById('groceryList');
+            const empty = document.getElementById('groceryEmpty');
+            const summary = document.getElementById('grocerySummary');
+
+            if (state.groceryItems.length === 0) {
+                empty.style.display = 'block';
+                summary.style.display = 'none';
+                list.innerHTML = '';
+                return;
+            }
+
+            empty.style.display = 'none';
+            summary.style.display = 'block';
+
+            list.innerHTML = state.groceryItems.map((item, i) => `
+                <div class="grocery-item">
+                    <div class="grocery-check ${item.checked ? 'checked' : ''}" onclick="toggleGrocery(${i})">
+                        ${item.checked ? '✓' : ''}
+                    </div>
+                    <span class="grocery-text ${item.checked ? 'checked' : ''}" style="${item.checked ? 'text-decoration:line-through;opacity:0.5' : ''}">
+                        ${item.name}
+                    </span>
+                    <span class="ingredient-amount">${item.amount}</span>
+                </div>
+            `).join('');
+
+            const checked = state.groceryItems.filter(i => i.checked).length;
+            document.getElementById('grocerySummaryContent').innerHTML = `
+                <p>총 <strong>${state.groceryItems.length}</strong>개 항목 중 <strong>${checked}</strong>개 완료</p>
+                <div class="nutrition-bar" style="margin-top:8px">
+                    <div class="nutrition-bar-fill" style="width:${(checked/state.groceryItems.length)*100}%;background:var(--success)"></div>
+                </div>
+            `;
+        }
+
+        function toggleGrocery(index) {
+            state.groceryItems[index].checked = !state.groceryItems[index].checked;
+            renderGroceryList();
+        }
+
+        function renderSavedRecipes() {
+            const list = document.getElementById('savedList');
+            if (state.savedRecipes.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:var(--text-secondary); padding:20px;">아직 저장된 레시피가 없습니다</p>';
+                return;
+            }
+            list.innerHTML = state.savedRecipes.map((r, i) => `
+                <div class="saved-recipe" onclick="loadSavedRecipe(${i})">
+                    <div class="saved-emoji">${r.emoji}</div>
+                    <div class="saved-info">
+                        <div class="saved-name">${r.name}</div>
+                        <div class="saved-detail">⏱ ${r.time}분 · 🔥 ${r.calories}kcal · ${r.difficulty}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadSavedRecipe(index) {
+            const recipe = state.savedRecipes[index];
+            state.currentRecipe = recipe;
+            switchTab('recipe');
+            document.getElementById('recipeResult').style.display = 'block';
+            renderRecipe(recipe);
+            document.getElementById('recipeResult').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ======= Weekly Planner =======
+        function initWeekPlanner() {
+            const grid = document.getElementById('weekGrid');
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - ((dayOfWeek + 6) % 7));
+
+            const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+
+            grid.innerHTML = '';
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const key = d.toISOString().split('T')[0];
+                const isToday = d.toDateString() === today.toDateString();
+                const meal = state.weekPlan[key];
+
+                grid.innerHTML += `
+                    <div class="day-card ${isToday ? 'active' : ''} ${meal ? 'has-meal' : ''}" 
+                         onclick="selectDay('${key}')">
+                        <div class="day-name">${dayNames[i]}</div>
+                        <div class="day-date">${d.getDate()}</div>
+                        <div class="day-meal">${meal ? meal.emoji : '+'}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function selectDay(dateKey) {
+            const detail = document.getElementById('dayDetail');
+            const meal = state.weekPlan[dateKey];
+
+            if (meal) {
+                detail.style.display = 'block';
+                detail.innerHTML = `
+                    <div class="card-title">${meal.emoji} ${meal.name}</div>
+                    <p>⏱ ${meal.time}분 · 🔥 ${meal.calories}kcal</p>
+                    <button class="btn btn-outline" style="margin-top:12px" onclick="removeDayMeal('${dateKey}')">🗑 제거</button>
+                `;
+            } else {
+                detail.style.display = 'block';
+                detail.innerHTML = `
+                    <div class="card-title">📅 ${dateKey}</div>
+                    <p style="color:var(--text-secondary)">식단이 비어있습니다</p>
+                    <button class="btn btn-primary" style="margin-top:12px" onclick="assignRandomMeal('${dateKey}')">
+                        🎲 랜덤 배정
+                    </button>
+                `;
+            }
+        }
+
+        function assignRandomMeal(dateKey) {
+            const recipe = recipeDB[Math.floor(Math.random() * recipeDB.length)];
+            state.weekPlan[dateKey] = recipe;
+            initWeekPlanner();
+            selectDay(dateKey);
+            showToast(`${recipe.emoji} ${recipe.name} 배정!`);
+        }
+
+        function removeDayMeal(dateKey) {
+            delete state.weekPlan[dateKey];
+            initWeekPlanner();
+            document.getElementById('dayDetail').style.display = 'none';
+        }
+
+        function autoFillWeek() {
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - ((dayOfWeek + 6) % 7));
+
+            const shuffled = [...recipeDB].sort(() => Math.random() - 0.5);
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const key = d.toISOString().split('T')[0];
+                state.weekPlan[key] = shuffled[i % shuffled.length];
+            }
+            initWeekPlanner();
+            showToast('🤖 AI가 일주일 식단을 완성했습니다!');
+        }
+
+        // ======= Toast =======
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ======= Keyboard shortcut =======
+        document.getElementById('ingredientInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                generateRecipe();
+            }
+        });
+
+        // ======= Init =======
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSavedRecipes();
+        });
+    </script>
+</body>
+</html>

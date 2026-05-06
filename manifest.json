@@ -1,0 +1,10 @@
+{
+  "name": "AI Meal Planner",
+  "short_name": "AI Meal Planner",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FAFAF8",
+  "theme_color": "#FF6B35",
+  "description": "AI 기반 맞춤 식단 및 레시피 추천",
+  "icons": []
+}
